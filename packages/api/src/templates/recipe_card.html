@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>{{ recipe.title }}</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.4;
+      color: #1a1a1a;
+      background: #fff;
+    }
+
+    .recipe-card {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      grid-template-rows: auto 1fr auto;
+      gap: 20px;
+      height: 100%;
+      padding: 20px;
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      border-bottom: 3px solid #333;
+      padding-bottom: 12px;
+    }
+
+    .title {
+      font-size: 26pt;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #000;
+    }
+
+    .description {
+      font-size: 11pt;
+      color: #555;
+      margin-bottom: 12px;
+      font-style: italic;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      color: #444;
+      font-size: 10pt;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-label {
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #666;
+    }
+
+    .meta-value {
+      font-weight: 500;
+    }
+
+    .section-title {
+      font-size: 13pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #333;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .ingredients {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .ingredients-list {
+      list-style: none;
+    }
+
+    .ingredients-list li {
+      padding: 5px 0;
+      padding-left: 24px;
+      position: relative;
+      border-bottom: 1px dotted #ccc;
+    }
+
+    .ingredients-list li::before {
+      content: "☐";
+      position: absolute;
+      left: 0;
+      color: #888;
+      font-size: 14pt;
+    }
+
+    .instructions {
+      grid-row: 2;
+      grid-column: 2;
+    }
+
+    .instructions-list {
+      list-style: none;
+      counter-reset: step;
+    }
+
+    .instructions-list li {
+      padding: 8px 0;
+      padding-left: 32px;
+      position: relative;
+      margin-bottom: 6px;
+      counter-increment: step;
+    }
+
+    .instructions-list li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 24px;
+      height: 24px;
+      background: #333;
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11pt;
+      font-weight: 600;
+    }
+
+    .footer {
+      grid-column: 1 / -1;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .notes {
+      font-size: 10pt;
+      color: #666;
+      font-style: italic;
+      max-width: 60%;
+    }
+
+    .notes-label {
+      font-weight: 600;
+      color: #444;
+    }
+
+    .source {
+      font-size: 9pt;
+      color: #888;
+      text-align: right;
+    }
+
+    .source a {
+      color: #3b82f6;
+      text-decoration: none;
+    }
+
+    .source a:hover {
+      text-decoration: underline;
+    }
+
+    @media print {
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .recipe-card {
+        page-break-inside: avoid;
+      }
+    }
+
+    @media screen {
+      body {
+        max-width: 11in;
+        margin: 0 auto;
+        padding: 20px;
+        background: #f5f5f5;
+      }
+
+      .recipe-card {
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-radius: 4px;
+        min-height: 8.5in;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="recipe-card">
+    <div class="header">
+      <h1 class="title">{{ recipe.title }}</h1>
+      {% if recipe.description %}
+      <p class="description">{{ recipe.description }}</p>
+      {% endif %}
+      <div class="meta">
+        {% if recipe.servings %}
+        <span class="meta-item">
+          <span class="meta-label">Servings:</span>
+          <span class="meta-value">{{ recipe.servings }}</span>
+        </span>
+        {% endif %}
+        {% if recipe.prep_time %}
+        <span class="meta-item">
+          <span class="meta-label">Prep:</span>
+          <span class="meta-value">{{ recipe.prep_time }}</span>
+        </span>
+        {% endif %}
+        {% if recipe.cook_time %}
+        <span class="meta-item">
+          <span class="meta-label">Cook:</span>
+          <span class="meta-value">{{ recipe.cook_time }}</span>
+        </span>
+        {% endif %}
+        {% if recipe.total_time %}
+        <span class="meta-item">
+          <span class="meta-label">Total:</span>
+          <span class="meta-value">{{ recipe.total_time }}</span>
+        </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ingredients">
+      <h2 class="section-title">Ingredients</h2>
+      <ul class="ingredients-list">
+        {% for ingredient in recipe.ingredients %}
+        <li>{{ ingredient }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="instructions">
+      <h2 class="section-title">Instructions</h2>
+      <ol class="instructions-list">
+        {% for step in recipe.instructions %}
+        <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div class="footer">
+      {% if recipe.notes %}
+      <div class="notes">
+        <span class="notes-label">Notes:</span> {{ recipe.notes }}
+      </div>
+      {% else %}
+      <div></div>
+      {% endif %}
+
+      {% if recipe.source_url %}
+      <div class="source">
+        Source: <a href="{{ recipe.source_url }}">{{ recipe.source_url }}</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

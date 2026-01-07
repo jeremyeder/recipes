@@ -1,0 +1,55 @@
+services:
+  api:
+    build:
+      context: ../packages/api
+      dockerfile: Dockerfile
+    container_name: recipes-api
+    environment:
+      - DATABASE_URL=sqlite:///./data/recipes.db
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080,http://web:3000
+    volumes:
+      - api-data:/app/data
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../packages/web
+      dockerfile: Dockerfile
+      args:
+        - EXPO_PUBLIC_API_URL=http://localhost:8000
+    container_name: recipes-web
+    environment:
+      - EXPO_PUBLIC_API_URL=http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: recipes-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+      - web
+    restart: unless-stopped
+
+volumes:
+  api-data:
+
+networks:
+  default:
+    name: recipes-network
